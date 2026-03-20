@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Pilot - Blockchain Protected Ledger</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+        .form-control {
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">Eco Pilot</a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">Welcome, {{ current_user.username }}!</span>
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card p-4 mb-4">
+                    <h2 class="card-title text-center mb-4">Blockchain Protected Ledger</h2>
+                    <form action="/add" method="post">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="date" class="form-label">Date</label>
+                                <input type="date" class="form-control" id="date" name="date" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="transaction_id" class="form-label">Transaction ID</label>
+                                <input type="text" class="form-control" id="transaction_id" name="transaction_id" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="budgetary_amount" class="form-label">Budgetary Amount</label>
+                                <input type="number" step="0.01" class="form-control" id="budgetary_amount" name="budgetary_amount">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="marks" class="form-label">Marks</label>
+                                <input type="text" class="form-control" id="marks" name="marks">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="from_account" class="form-label">From Account</label>
+                                <input type="text" class="form-control" id="from_account" name="from_account" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="to_receiver_code" class="form-label">To Receiver Code</label>
+                                <input type="text" class="form-control" id="to_receiver_code" name="to_receiver_code" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="amount" class="form-label">Amount</label>
+                                <input type="number" step="0.01" class="form-control" id="amount" name="amount" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="ifsc_code" class="form-label">IFSC Code</label>
+                                <input type="text" class="form-control" id="ifsc_code" name="ifsc_code">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="transaction_status" class="form-label">Transaction Status</label>
+                                <select class="form-control" id="transaction_status" name="transaction_status" required>
+                                    <option value="success">Success</option>
+                                    <option value="fail">Fail</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="inserted_by" class="form-label">Inserted By</label>
+                                <input type="text" class="form-control" id="inserted_by" name="inserted_by" value="{{ current_user.username }}" readonly>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Add Entry</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card p-4">
+                    <h3 class="card-title mb-4">Ledger Entries</h3>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Transaction ID</th>
+                                    <th>Budgetary Amount</th>
+                                    <th>Marks</th>
+                                    <th>From Account</th>
+                                    <th>To Receiver Code</th>
+                                    <th>Amount</th>
+                                    <th>IFSC Code</th>
+                                    <th>Status</th>
+                                    <th>Inserted By</th>
+                                    <th>Hash</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in entries %}
+                                <tr>
+                                    <td>{{ entry.id }}</td>
+                                    <td>{{ entry.date }}</td>
+                                    <td>{{ entry.transaction_id }}</td>
+                                    <td>{{ entry.budgetary_amount }}</td>
+                                    <td>{{ entry.marks }}</td>
+                                    <td>{{ entry.from_account }}</td>
+                                    <td>{{ entry.to_receiver_code }}</td>
+                                    <td>{{ entry.amount }}</td>
+                                    <td>{{ entry.ifsc_code }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if entry.transaction_status == 'success' else 'danger' }}">
+                                            {{ entry.transaction_status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ entry.inserted_by }}</td>
+                                    <td><small>{{ entry.hash }}</small></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
